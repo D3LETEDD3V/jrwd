@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minecraft JVM: sprawdź argumenty swojego Minecrafta</title>
+<meta name="description" content="Mały program na Windows, który pokazuje argumenty JVM uruchomionego Minecrafta i zaznacza na czerwono te podejrzane.">
+<meta name="theme-color" content="#8fc1f2">
+<link rel="icon" href="ikona.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600&family=Jersey+20&display=swap" rel="stylesheet">
+<style>
+:root{--niebo:#8fc1f2;--noc:#16283d;--trawa:#3f7a2b;--redstone:#b32020;--jasny:#f6f5f0;--px:4px}
+*{box-sizing:border-box;margin:0}
+body{font:400 18px/1.6 Onest,"Segoe UI",sans-serif;color:var(--jasny);background:#1f1f22;overflow-x:hidden}
+h1,h2,h3,.przycisk{font-family:"Jersey 20","Segoe UI",sans-serif;line-height:1.1}
+a{color:inherit}
+:focus-visible{outline:4px solid #fff;outline-offset:4px}
+.srodek{width:min(1040px,100% - 40px);margin-inline:auto}
+.warstwa,.brzeg{image-rendering:pixelated;background-size:calc(64*var(--px)) auto}
+.brzeg{height:calc(16*var(--px));background-repeat:repeat-x}
+
+.niebo{position:relative;background:var(--niebo);color:var(--noc);padding:64px 0 0;text-align:center;overflow:hidden}
+.niebo .srodek{position:relative}
+h1{font-size:clamp(60px,11vw,132px);font-weight:400;line-height:.9}
+.wstep{font-size:clamp(19px,2.3vw,24px);line-height:1.45;max-width:34em;margin:16px auto 30px}
+.przycisk{display:inline-block;font-size:34px;font-weight:400;color:#fff;background:var(--trawa);text-decoration:none;padding:17px 34px 19px;
+  border:4px solid #14200f;box-shadow:inset 4px 4px #6fb857,inset -4px -4px #27521a}
+.przycisk:hover{background:#4a8c33}
+.przycisk:active{box-shadow:inset 4px 4px #27521a,inset -4px -4px #6fb857}
+.plik{font-size:16px;margin-top:12px}
+.chmura{position:absolute;width:24px;height:24px;color:#fff;background:currentColor;opacity:.75;
+  box-shadow:24px 0,48px 0,72px 0,96px 0,120px 0,144px 0,24px -24px,48px -24px,72px -24px,96px -24px,48px -48px,72px -48px;animation:dryf 90s linear infinite alternate}
+.c1{top:120px;left:3%}.c2{top:300px;right:16%;animation-duration:120s;animation-direction:alternate-reverse}
+@keyframes dryf{to{transform:translateX(120px)}}
+.zrzut{display:block;width:100%;height:auto;border:4px solid #14200f;margin-top:44px;position:relative;z-index:1;margin-bottom:-120px}
+.trawa{background-image:url(trawa.png);position:relative}
+
+.ziemia{background-image:url(ziemia.png);padding:64px 0}
+.kamien{background-image:url(kamien.png);padding:64px 0}
+.skala{background-image:url(skala.png);padding:44px 0 52px;text-align:center}
+h2{font-size:clamp(40px,6vw,60px);font-weight:400;margin-bottom:24px}
+h3{font-size:32px;font-weight:400;margin-bottom:6px}
+.trzy{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+
+.okaz{background:#17181b;border:4px solid var(--redstone);padding:26px 28px}
+.okaz code{display:block;font:600 clamp(16px,2.1vw,21px)/1.7 Consolas,"Cascadia Mono",monospace;word-break:break-all}
+.okaz mark{background:var(--redstone);color:#fff;padding:2px 6px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin-top:22px}
+dt{font:600 17px/1.6 Consolas,"Cascadia Mono",monospace;color:#ffb3ac}
+dd{margin:0}
+.uwaga{margin-top:22px;max-width:44em}
+.kroki{padding-left:1.3em;max-width:40em;margin-bottom:28px}
+.kroki li{padding-left:8px;margin-bottom:10px}
+.kroki li::marker{font-family:"Jersey 20",sans-serif;font-size:1.3em;color:#8bd46c}
+.jak{margin-top:72px}
+.sponsor{display:inline-block;font:400 clamp(34px,6vw,48px)/1.2 "Jersey 20",sans-serif;color:#9be37c;text-underline-offset:6px}
+.sponsor:hover{color:#fff}
+.drobne{font-size:15px;color:#c9cad0;margin-top:26px}
+@media(max-width:1100px){.chmura{display:none}}
+@media(max-width:760px){
+  :root{--px:3px}
+  .niebo{padding-top:44px}.trzy{grid-template-columns:1fr;gap:26px}
+  dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:12px}
+  .okaz{padding:20px 18px}.zrzut{margin-bottom:-60px}.przycisk{font-size:30px;padding-inline:24px}
+}
+@media(prefers-reduced-motion:reduce){.chmura{animation:none}}
+</style>
+</head>
+<body>
+<header class="niebo">
+  <div class="chmura c1"></div><div class="chmura c2"></div>
+  <div class="srodek">
+    <h1>Minecraft JVM</h1>
+    <p class="wstep">Mały program, który pokazuje, z jakimi argumentami JVM działa Twój Minecraft, i zaznacza na czerwono te, którymi można wgrać cheaty lub obcy kod.</p>
+    <a class="przycisk" href="MinecraftJVM.exe" download>Pobierz na Windows</a>
+    <p class="plik">Jeden plik .exe, poniżej 0,1 MB. Bez instalacji.</p>
+    <img class="zrzut" src="program.png" width="1746" height="1112" alt="Okno programu: gra z podejrzanym argumentem zaznaczona na czerwono, pod spodem lista argumentów JVM z opisami">
+  </div>
+</header>
+<div class="brzeg trawa"></div>
+<main>
+  <section class="warstwa ziemia">
+    <div class="srodek">
+      <h2>Co zobaczysz</h2>
+      <div class="trzy">
+        <div><h3>Uruchomione gry</h3><p>Każdy włączony Minecraft i serwer: limit RAM, wersja Javy i launcher. Lista odświeża się sama.</p></div>
+        <div><h3>Wszystkie argumenty</h3><p>Pełna lista argumentów JVM, przy popularnych z opisem po polsku. Możesz je przeszukać i skopiować.</p></div>
+        <div><h3>Podejrzane na górze</h3><p>Debuggery, agenty i mody ładowane spoza folderu są pierwsze na liście, razem z wyjaśnieniem.</p></div>
+      </div>
+    </div>
+  </section>
+  <div class="brzeg" style="background-image:url(ziemia-kamien.png)"></div>
+  <section class="warstwa kamien">
+    <div class="srodek">
+      <h2>Tak wygląda podejrzany argument</h2>
+      <div class="okaz">
+        <code>-agentlib:<mark>jdwp</mark>=transport=dt_socket,<mark>server=n</mark>,suspend=y,<mark>address=203.0.113.7:11429</mark> <mark>-XX:-UsePerfData</mark></code>
+        <dl>
+          <dt>jdwp</dt><dd>Włącza zdalny debugger, czyli dostęp do wnętrza gry.</dd>
+          <dt>server=n</dt><dd>Gra sama łączy się z drugą stroną.</dd>
+          <dt>address</dt><dd>Komputer, który może wykonać w grze dowolny kod.</dd>
+          <dt>-XX:-UsePerfData</dt><dd>Ukrywa grę przed narzędziami, które wypisują procesy Javy.</dd>
+        </dl>
+      </div>
+      <p class="uwaga">Czerwony kolor to sygnał do sprawdzenia, nie dowód. Program czyta argumenty, więc nie znajdzie cheata ukrytego w zwykłym modzie.</p>
+
+      <h2 class="jak">Jak używać</h2>
+      <ol class="kroki">
+        <li>Pobierz i otwórz MinecraftJVM.exe. Windows może ostrzec przed nieznanym wydawcą, bo plik nie ma płatnego podpisu cyfrowego.</li>
+        <li>Włącz Minecrafta. Gra pojawi się w programie po kilku sekundach.</li>
+        <li>Spójrz na górę okna. Zielone oznacza, że w argumentach nie ma nic podejrzanego.</li>
+      </ol>
+      <a class="przycisk" href="MinecraftJVM.exe" download>Pobierz na Windows</a>
+    </div>
+  </section>
+</main>
+<div class="brzeg" style="background-image:url(kamien-skala.png)"></div>
+<footer class="warstwa skala">
+  <div class="srodek">
+    <p>Sponsorowane</p>
+    <a class="sponsor" href="https://niestabilnylauncher.pl" target="_blank" rel="sponsored noopener">niestabilnylauncher.pl</a>
+    <p class="drobne">Program działa tylko na Twoim komputerze i niczego nie wysyła. Nieoficjalne narzędzie, niezwiązane z Mojang ani Microsoft.</p>
+  </div>
+</footer>
+</body>
+</html>
