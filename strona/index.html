@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minecraft JVM: sprawdź argumenty swojego Minecrafta</title>
-<meta name="description" content="Mały program na Windows, który pokazuje argumenty JVM uruchomionego Minecrafta i zaznacza na czerwono te podejrzane.">
+<meta name="description" content="Mały program na Windows, Linuksa i macOS, który pokazuje argumenty JVM uruchomionego Minecrafta i zaznacza na czerwono te podejrzane.">
 <meta name="theme-color" content="#8fc1f2">
 <link rel="icon" href="ikona.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,6 +29,10 @@ h1{font-size:clamp(60px,11vw,132px);font-weight:400;line-height:.9}
   border:4px solid #14200f;box-shadow:inset 4px 4px #6fb857,inset -4px -4px #27521a}
 .przycisk:hover{background:#4a8c33}
 .przycisk:active{box-shadow:inset 4px 4px #27521a,inset -4px -4px #6fb857}
+.przyciski{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.szary{background:#55585f;box-shadow:inset 4px 4px #8b8f98,inset -4px -4px #34363b}
+.szary:hover{background:#656972}
+.szary:active{box-shadow:inset 4px 4px #34363b,inset -4px -4px #8b8f98}
 .plik{font-size:16px;margin-top:12px}
 .chmura{position:absolute;width:24px;height:24px;color:#fff;background:currentColor;opacity:.75;
   box-shadow:24px 0,48px 0,72px 0,96px 0,120px 0,144px 0,24px -24px,48px -24px,72px -24px,96px -24px,48px -48px,72px -48px;animation:dryf 90s linear infinite alternate}
@@ -47,6 +51,16 @@ h3{font-size:32px;font-weight:400;margin-bottom:6px}
 .okaz{background:#17181b;border:4px solid var(--redstone);padding:26px 28px}
 .okaz code{display:block;font:600 clamp(16px,2.1vw,21px)/1.7 Consolas,"Cascadia Mono",monospace;word-break:break-all}
 .okaz mark{background:var(--redstone);color:#fff;padding:2px 6px}
+.okaz mark.uw{background:#8a5709}dt.uw{color:#ffcd82}
+details{border:4px solid #14200f;background:#2a2b30;margin-bottom:12px}
+summary{cursor:pointer;padding:12px 18px;font:400 32px/1.2 "Jersey 20","Segoe UI",sans-serif}
+summary:hover{background:#37393f}
+details details{background:#1d1e22;border-color:#4a4c53}
+details details summary{font:600 18px/1.4 Onest,"Segoe UI",sans-serif}
+details>div{padding:8px 18px 18px}details p{margin-bottom:12px;max-width:44em}
+.plik-link{display:inline-block;background:var(--trawa);color:#fff;font-weight:600;text-decoration:none;padding:9px 14px;margin:0 6px 8px 0;overflow-wrap:anywhere}
+.plik-link:hover{background:#4a8c33}
+pre,p code{font:16px/1.6 Consolas,"Cascadia Mono",monospace;background:#0f1012}pre{padding:10px 14px;margin-bottom:12px;overflow-x:auto}p code{padding:2px 6px}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:10px 24px;margin-top:22px}
 dt{font:600 17px/1.6 Consolas,"Cascadia Mono",monospace;color:#ffb3ac}
 dd{margin:0}
@@ -74,8 +88,12 @@ dd{margin:0}
   <div class="srodek">
     <h1>Minecraft JVM</h1>
     <p class="wstep">Mały program, który pokazuje, z jakimi argumentami JVM działa Twój Minecraft, i zaznacza na czerwono te, którymi można wgrać cheaty lub obcy kod.</p>
-    <a class="przycisk" href="MinecraftJVM.exe" download>Pobierz na Windows</a>
-    <p class="plik">Jeden plik .exe, poniżej 0,1 MB. Bez instalacji.</p>
+    <div class="przyciski">
+      <a class="przycisk" href="MinecraftJVM.exe" download>Pobierz na Windows</a>
+      <a class="przycisk szary" href="#pobierz">Linux i macOS</a>
+      <a class="przycisk szary" href="https://github.com/D3LETEDD3V/jrwd/tree/main" target="_blank" rel="noopener">Kod na GitHubie</a>
+    </div>
+    <p class="plik">Na Windows to jeden plik .exe, poniżej 0,1 MB. Bez instalacji.</p>
     <img class="zrzut" src="program.png" width="1746" height="1112" alt="Okno programu: gra z podejrzanym argumentem zaznaczona na czerwono, pod spodem lista argumentów JVM z opisami">
   </div>
 </header>
@@ -96,23 +114,54 @@ dd{margin:0}
     <div class="srodek">
       <h2>Tak wygląda podejrzany argument</h2>
       <div class="okaz">
-        <code>-agentlib:<mark>jdwp</mark>=transport=dt_socket,<mark>server=n</mark>,suspend=y,<mark>address=203.0.113.7:11429</mark> <mark>-XX:-UsePerfData</mark></code>
+        <code>-agentlib:<mark>jdwp</mark>=transport=dt_socket,<mark>server=n</mark>,suspend=y,<mark>address=203.0.113.7:11429</mark> <mark class="uw">-XX:-UsePerfData</mark></code>
         <dl>
           <dt>jdwp</dt><dd>Włącza zdalny debugger, czyli dostęp do wnętrza gry.</dd>
           <dt>server=n</dt><dd>Gra sama łączy się z drugą stroną.</dd>
           <dt>address</dt><dd>Komputer, który może wykonać w grze dowolny kod.</dd>
-          <dt>-XX:-UsePerfData</dt><dd>Ukrywa grę przed narzędziami, które wypisują procesy Javy.</dd>
+          <dt class="uw">-XX:-UsePerfData</dt><dd>Ukrywa grę przed narzędziami, które wypisują procesy Javy.</dd>
         </dl>
       </div>
-      <p class="uwaga">Czerwony kolor to sygnał do sprawdzenia, nie dowód. Program czyta argumenty, więc nie znajdzie cheata ukrytego w zwykłym modzie.</p>
+      <p class="uwaga">Czerwony i pomarańczowy kolor to sygnał do sprawdzenia, nie dowód. Program czyta argumenty, więc nie znajdzie cheata ukrytego w zwykłym modzie.</p>
 
       <h2 class="jak">Jak używać</h2>
       <ol class="kroki">
-        <li>Pobierz i otwórz MinecraftJVM.exe. Windows może ostrzec przed nieznanym wydawcą, bo plik nie ma płatnego podpisu cyfrowego.</li>
+        <li>Pobierz program dla swojego systemu i otwórz go. Na Linuksie i macOS okno programu otworzy się w przeglądarce.</li>
         <li>Włącz Minecrafta. Gra pojawi się w programie po kilku sekundach.</li>
         <li>Spójrz na górę okna. Zielone oznacza, że w argumentach nie ma nic podejrzanego.</li>
       </ol>
-      <a class="przycisk" href="MinecraftJVM.exe" download>Pobierz na Windows</a>
+
+      <h2 class="jak" id="pobierz">Pobierz</h2>
+      <details name="system" class="system" open><summary>Windows</summary><div>
+        <p>Windows 10 i 11, 64-bitowy.</p>
+        <p><a class="plik-link" href="MinecraftJVM.exe" download>MinecraftJVM.exe</a></p>
+        <p>Windows może ostrzec przed nieznanym wydawcą, bo plik nie ma płatnego podpisu cyfrowego. Kliknij wtedy „Więcej informacji” i „Uruchom mimo to”.</p>
+      </div></details>
+      <details name="system" class="system"><summary>Linux</summary><div>
+        <p>Wybierz swoją dystrybucję. Zwykły komputer to x86_64. Po instalacji znajdziesz program w menu jako Minecraft JVM albo wpiszesz <code>minecraft-jvm</code>. Na serwerze bez ekranu wynik pokaże się w terminalu.</p>
+        <details name="distro"><summary>Ubuntu, Debian, Mint, Pop!_OS, Zorin, Kali, Raspberry Pi OS</summary><div>
+          <p><a class="plik-link" href="minecraft-jvm-linux-x86_64.deb" download>x86_64 (.deb)</a> <a class="plik-link" href="minecraft-jvm-linux-arm64.deb" download>ARM 64-bit (.deb)</a> <a class="plik-link" href="minecraft-jvm-linux-arm.deb" download>ARM 32-bit (.deb)</a> <a class="plik-link" href="minecraft-jvm-linux-i386.deb" download>32-bit (.deb)</a></p>
+          <pre>sudo apt install ./minecraft-jvm-linux-x86_64.deb</pre></div></details>
+        <details name="distro"><summary>Fedora, Nobara, RHEL, Rocky, AlmaLinux, openSUSE</summary><div>
+          <p><a class="plik-link" href="minecraft-jvm-linux-x86_64.rpm" download>x86_64 (.rpm)</a> <a class="plik-link" href="minecraft-jvm-linux-arm64.rpm" download>ARM 64-bit (.rpm)</a></p>
+          <pre>sudo dnf install ./minecraft-jvm-linux-x86_64.rpm</pre><p>Na openSUSE:</p><pre>sudo zypper install --allow-unsigned-rpm ./minecraft-jvm-linux-x86_64.rpm</pre></div></details>
+        <details name="distro"><summary>Arch, Manjaro, EndeavourOS, CachyOS, Garuda</summary><div>
+          <p><a class="plik-link" href="minecraft-jvm-linux-x86_64.pkg.tar.zst" download>x86_64 (.pkg.tar.zst)</a> <a class="plik-link" href="minecraft-jvm-linux-arm64.pkg.tar.zst" download>ARM 64-bit (.pkg.tar.zst)</a></p>
+          <pre>sudo pacman -U ./minecraft-jvm-linux-x86_64.pkg.tar.zst</pre></div></details>
+        <details name="distro"><summary>Alpine, postmarketOS</summary><div>
+          <p><a class="plik-link" href="minecraft-jvm-linux-x86_64.apk" download>x86_64 (.apk)</a> <a class="plik-link" href="minecraft-jvm-linux-arm64.apk" download>ARM 64-bit (.apk)</a></p>
+          <pre>sudo apk add --allow-untrusted ./minecraft-jvm-linux-x86_64.apk</pre></div></details>
+        <details name="distro"><summary>Każdy inny: SteamOS, Bazzite, NixOS, Gentoo, Void, Slackware</summary><div>
+          <p>Działa bez instalacji i bez dodatkowych bibliotek.</p>
+          <p><a class="plik-link" href="minecraft-jvm-linux-x86_64.tar.gz" download>x86_64 (.tar.gz)</a> <a class="plik-link" href="minecraft-jvm-linux-arm64.tar.gz" download>ARM 64-bit (.tar.gz)</a> <a class="plik-link" href="minecraft-jvm-linux-arm.tar.gz" download>ARM 32-bit (.tar.gz)</a> <a class="plik-link" href="minecraft-jvm-linux-i386.tar.gz" download>32-bit (.tar.gz)</a> <a class="plik-link" href="minecraft-jvm-linux-riscv64.tar.gz" download>RISC-V (.tar.gz)</a></p>
+          <pre>tar -xzf minecraft-jvm-linux-x86_64.tar.gz
+./minecraft-jvm</pre></div></details>
+      </div></details>
+      <details name="system" class="system"><summary>macOS</summary><div>
+        <p>macOS 13 lub nowszy, Apple Silicon i Intel. To wersja testowa: nie była jeszcze sprawdzona na prawdziwym Macu.</p>
+        <p><a class="plik-link" href="minecraft-jvm-macos.zip" download>minecraft-jvm-macos.zip</a></p>
+        <p>Rozpakuj plik i otwórz Minecraft JVM. System zablokuje pierwsze uruchomienie, bo program nie ma płatnego podpisu Apple. Wejdź wtedy w Ustawienia systemowe, Prywatność i ochrona, i kliknij „Otwórz mimo to”.</p>
+      </div></details>
     </div>
   </section>
 </main>

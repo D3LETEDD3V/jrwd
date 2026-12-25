@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minecraft JVM</title>
+<style>
+*{box-sizing:border-box;margin:0}[hidden]{display:none!important}
+body{height:100vh;display:grid;grid-template:1fr auto/280px 1fr;background:#2b2c31;color:#f4f4f2;font:16px/1.45 "Segoe UI",system-ui,Cantarell,Ubuntu,"Noto Sans",sans-serif}
+button{font:600 15px/1.2 inherit;font-family:inherit;color:#fff;background:#4a4d57;border:0;border-radius:6px;padding:10px 16px;cursor:pointer;transition:background .15s}
+button:hover{background:#5b5f6b}.glowny{background:#417a2d}.glowny:hover{background:#4c8c35}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+aside{background:#232428;padding:18px 14px;display:flex;flex-direction:column;min-height:0}
+h1,h2{font-size:21px;font-weight:600}aside h1{margin:0 4px 12px}
+#gry{flex:1;overflow:auto;padding:2px}
+.gra{display:block;width:100%;text-align:left;background:#383a41;border:2px solid transparent;margin-bottom:8px;padding:11px 14px;font-weight:400}
+.gra b{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}.gra span{color:#bfc2ca}
+.gra.zla{background:#8e2323}.gra.zla span{color:#ffe1de}.gra[aria-pressed=true]{border-color:#f4f4f2}
+label{display:flex;gap:8px;align-items:center;margin:10px 4px 0}
+main{padding:18px 12px 0 20px;display:flex;flex-direction:column;min-height:0;min-width:0}
+#pusto{margin:auto;text-align:center;max-width:520px}#pusto h2{font-size:28px}#pusto p{color:#bfc2ca;font-size:17px;margin-top:8px}
+#gra{display:flex;flex-direction:column;min-height:0;flex:1}
+.wejscie{animation:w .22s ease-out}@keyframes w{from{opacity:0;transform:translateY(12px)}}
+#werdykt{border-radius:8px;padding:14px 20px;margin:0 8px 12px 0;background:#3f7a2b}#werdykt.p1{background:#8a5709}#werdykt.p2{background:#c42b2b}
+#werdykt h2{font-size:25px;font-weight:700;line-height:1.25}
+#dane{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-right:8px}
+#dane div{background:#383a41;border-radius:6px;padding:9px 14px;min-width:0}dt{color:#bfc2ca;font-size:14px}dd{margin:0;font-size:18px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pasek{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 8px 10px 0}.pasek h2{flex:1;white-space:nowrap}
+input[type=search]{font:inherit;color:#fff;background:#1e1f23;border:0;border-radius:6px;padding:9px 14px;width:210px}input::placeholder{color:#bfc2ca;opacity:1}
+#lista{overflow:auto;flex:1;padding:2px 6px 8px 0;scrollbar-color:#6b6f7a transparent;list-style:none}
+#lista li{background:#383a41;border-radius:6px;margin-bottom:8px;padding:11px 12px 12px 16px;display:flex;gap:12px;align-items:flex-start}
+#lista div{flex:1;min-width:0}code{font:16.5px/1.4 Consolas,"DejaVu Sans Mono",Menlo,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+#lista p{color:#bfc2ca;margin-top:4px;overflow-wrap:anywhere}#lista .p2{background:#8e2323}#lista .p2 p{color:#ffe1de}#lista .p1{background:#77500f}#lista .p1 p{color:#ffebc9}
+#lista button{padding:7px 11px;font-size:14px}
+footer{grid-column:1/-1;background:#1b1c1f;text-align:center;padding:9px;font-size:14px;color:#bfc2ca}footer a{display:block;font-size:19px;font-weight:600;color:#9be37c}
+@media(max-width:820px){body{height:auto;grid-template:auto/1fr}#dane{grid-template-columns:1fr 1fr}main{padding:14px 6px 0 14px}#lista,#gry{overflow:visible}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<aside><h1>Uruchomione gry</h1><div id="gry"></div><label><input type="checkbox" id="wszystkie">Pokaż też inne programy Java</label></aside>
+<main>
+<div id="pusto" role="status"><h2>Szukam Minecrafta…</h2><p></p></div>
+<div id="gra" hidden>
+<div id="werdykt"><h2></h2><p></p></div>
+<dl id="dane"><div><dt>Limit RAM</dt><dd></dd></div><div><dt>Teraz zajmuje</dt><dd></dd></div><div><dt>Java</dt><dd></dd></div><div><dt>Launcher</dt><dd></dd></div></dl>
+<div class="pasek"><h2 id="ile"></h2><input type="search" id="szukaj" placeholder="Szukaj argumentu" aria-label="Szukaj argumentu"><button class="glowny" id="kopiuj">Kopiuj wszystkie</button></div>
+<ul id="lista"></ul></div>
+</main>
+<footer>Sponsorowane<a href="https://niestabilnylauncher.pl" target="_blank" rel="noopener sponsored">niestabilnylauncher.pl</a></footer>
+<script>
+const $=s=>document.querySelector(s),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let gry=[],wybrana=null,klucz='',listaKlucz='',es,znik;
+async function kopiuj(b,t){const o=b.dataset.o||(b.dataset.o=b.textContent);try{await navigator.clipboard.writeText(t);b.textContent='Skopiowano'}catch{b.textContent='Nie udało się'}setTimeout(()=>b.textContent=o,1500)}
+function pusto(h,p){$('#gra').hidden=true;$('#pusto').hidden=false;$('#pusto h2').textContent=h;$('#pusto p').textContent=p;klucz=''}
+function polacz(){es&&es.close();es=new EventSource('dane?wszystkie='+($('#wszystkie').checked?1:0));
+ es.onmessage=e=>{clearTimeout(znik);znik=0;gry=JSON.parse(e.data);pokaz()};
+ es.onerror=()=>{if(!znik)znik=setTimeout(()=>{es.close();gry=[];$('#gry').replaceChildren();listaKlucz='';pusto('Program został zamknięty','Uruchom go ponownie, aby dalej sprawdzać gry.')},4000)}}
+function pokaz(){
+ if(!gry.some(g=>g.id===wybrana))wybrana=gry.length?gry[0].id:null;
+ const lk=JSON.stringify([wybrana,gry.map(g=>[g.id,g.name,g.sub])]);
+ if(lk!==listaKlucz){const f=document.activeElement?.dataset?.id;listaKlucz=lk;
+  $('#gry').replaceChildren(...gry.map(g=>{const b=el('button','gra'+(g.red?' zla':''));b.dataset.id=g.id;b.setAttribute('aria-pressed',g.id===wybrana);b.append(el('b','',g.name),el('span','',g.sub));b.onclick=()=>{wybrana=g.id;pokaz()};return b}));
+  if(f)[...$('#gry').children].find(b=>b.dataset.id===f)?.focus()}
+ const g=gry.find(g=>g.id===wybrana);
+ if(!g)return pusto('Włącz Minecrafta','Gra pojawi się tu sama po kilku sekundach.');
+ if(!g.readable)return pusto('System blokuje odczyt tej gry','Gra działa na innym koncie. Uruchom ten program w terminalu przez sudo z opcją --tekst.');
+ $('#pusto').hidden=true;$('#gra').hidden=false;
+ [g.max,g.ram,g.java,g.launcher].forEach((v,i)=>{const d=document.querySelectorAll('#dane dd')[i];d.textContent=v;d.title=i==2?g.exe:v});
+ const k=JSON.stringify([g.id,g.args]);if(k===klucz)return;
+ const inna=!klucz.startsWith(JSON.stringify([g.id]).slice(0,-1));klucz=k;
+ const p=g.red?2:g.orange?1:0;$('#werdykt').className='p'+p;
+ $('#werdykt h2').textContent=p==2?'Podejrzane argumenty: '+g.red:p?'Do sprawdzenia: '+g.orange:'Nic podejrzanego w argumentach';
+ $('#werdykt p').textContent=p?g.args[0].desc:'To nie wyklucza cheatów ukrytych w modach.';
+ lista(g);if(inna){$('#lista').scrollTop=0;const x=$('#gra');x.classList.remove('wejscie');void x.offsetWidth;x.classList.add('wejscie')}}
+function lista(g){const q=$('#szukaj').value.trim().toLowerCase(),a=g.args.filter(a=>!q||(a.quoted+' '+a.desc).toLowerCase().includes(q));
+ $('#ile').textContent=!q?'Argumenty JVM: '+g.count:a.length?'Znaleziono: '+a.length:'Brak wyników';
+ $('#lista').replaceChildren(...a.map(a=>{const l=el('li','p'+a.level),d=el('div'),c=el('code','',a.text);d.append(c,el('p','',a.desc));l.append(d);
+  if(a.files){const m=el('button','','Pokaż pliki');let o=false;m.onclick=()=>{o=!o;c.textContent=o?a.text+'\n'+a.files.join('\n'):a.text;m.textContent=o?'Zwiń':'Pokaż pliki'};l.append(m)}
+  const b=el('button','','Kopiuj');b.onclick=()=>kopiuj(b,a.quoted);l.append(b);return l}))}
+$('#szukaj').oninput=()=>{const g=gry.find(g=>g.id===wybrana);g&&lista(g)};
+$('#kopiuj').onclick=e=>{const g=gry.find(g=>g.id===wybrana);g&&kopiuj(e.target,g.all)};
+$('#wszystkie').onchange=polacz;polacz();
+</script></body></html>

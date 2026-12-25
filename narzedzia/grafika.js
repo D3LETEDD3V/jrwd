@@ -47,3 +47,7 @@ imgs.forEach(([s, d], i) => {
 });
 save('ikona.ico', Buffer.concat([head, ...imgs.map(i => i[1])]));
 save('strona/ikona.png', imgs[4][1]);
+// ikona macOS
+const icns = [['ic07', 8], ['ic08', 16], ['ic09', 32]].map(([t, k]) => { const d = png(scale(ic, k)), h = Buffer.alloc(8); h.write(t); h.writeUInt32BE(d.length + 8, 4); return Buffer.concat([h, d]); });
+const ih = Buffer.alloc(8); ih.write('icns'); ih.writeUInt32BE(8 + icns.reduce((s, b) => s + b.length, 0), 4);
+save('unix/ikona.icns', Buffer.concat([ih, ...icns]));

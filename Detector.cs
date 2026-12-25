@@ -29,7 +29,7 @@ namespace MinecraftJvm
             new Rule(@"^-D(fabric\.modsFolder|loader\.modsDir)=", 1, "Zmienia folder, z którego ładowane są mody"),
             new Rule(@"^-Dfabric\.(gameJarPath|remapClasspathFile|classPathGroups)", 1, "Podmienia pliki gry lub klasy Fabric (normalne tylko przy tworzeniu modów)"),
             new Rule(@"^--patch-module", 1, "Podmienia klasy wewnątrz modułu Javy"),
-            new Rule(@"^-XX:-UsePerfData$", 1, "Ukrywa grę przed narzędziami, które wypisują procesy Javy (jps, jcmd, VisualVM)", true),
+            new Rule(@"^-XX:-UsePerfData$", 1, "Ukrywa grę przed narzędziami, które wypisują procesy Javy (jps, jcmd, VisualVM)"),
             new Rule(@"^-XX:\+DisableAttachMechanism$", 1, "Blokuje podłączenie narzędzi sprawdzających grę", true),
             new Rule(@"^-XX:\+EnableDynamicAgentLoading$", 1, "Jawnie zezwala na dołączanie agentów w trakcie gry"),
             new Rule(@"^-Djdk\.attach\.allowAttachSelf(=true)?$", 1, "Pozwala grze samej dołączyć do siebie agenta"),
